@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HookForge - LinkedIn Hook Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Background -->
+    <canvas id="particles-canvas"></canvas>
+    
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="modal-close" onclick="closeSettings()">✕</button>
+            </div>
+            <div class="modal-content">
+                <!-- API Key Section -->
+                <div class="settings-section">
+                    <div class="settings-section-header">
+                        <span class="settings-icon">🔑</span>
+                        <h3>Gemini 2.5 Pro API</h3>
+                        <span class="ai-badge">AI Powered</span>
+                    </div>
+                    <p class="settings-description">
+                        Connect your Gemini 2.5 Pro API key to unlock AI-powered hook and post generation.
+                    </p>
+                    <div class="api-input-wrapper">
+                        <input type="password" id="api-key" placeholder="Enter your Gemini 2.5 Pro API Key..." autocomplete="off">
+                        <button class="api-toggle-visibility" onclick="toggleApiKeyVisibility()">
+                            <span id="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                    <div class="api-actions">
+                        <button class="api-save-btn" onclick="saveApiKey()">
+                            <span>Save Key</span>
+                        </button>
+                        <button class="api-test-btn" onclick="testApiKey()">
+                            <span>Test Connection</span>
+                        </button>
+                        <a href="https://aistudio.google.com/apikey" target="_blank" class="api-get-key">
+                            <span>Get API Key</span>
+                        </a>
+                    </div>
+                    <div class="api-status" id="api-status"></div>
+                </div>
+
+                <!-- AI Generation Settings -->
+                <div class="settings-section">
+                    <div class="settings-section-header">
+                        <span class="settings-icon">🤖</span>
+                        <h3>AI Generation</h3>
+                    </div>
+                    <div class="settings-toggle-group">
+                        <div class="settings-toggle-item">
+                            <div class="toggle-info">
+                                <span class="toggle-label">Generate Hooks with AI</span>
+                                <span class="toggle-description">AI-powered hook generation is always enabled</span>
+                            </div>
+                            <label class="toggle-switch" style="opacity: 0.6; cursor: not-allowed;">
+                                <input type="checkbox" id="ai-hooks-enabled" checked disabled>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-toggle-item">
+                            <div class="toggle-info">
+                                <span class="toggle-label">Generate Full Posts with AI</span>
+                                <span class="toggle-description">AI-powered post generation is always enabled</span>
+                            </div>
+                            <label class="toggle-switch" style="opacity: 0.6; cursor: not-allowed;">
+                                <input type="checkbox" id="ai-posts-enabled" checked disabled>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post Generation Settings -->
+                <div class="settings-section">
+                    <div class="settings-section-header">
+                        <span class="settings-icon">📝</span>
+                        <h3>Post Settings</h3>
+                    </div>
+                    <div class="settings-option">
+                        <label for="post-length">Post Length</label>
+                        <select id="post-length" onchange="saveSettings()">
+                            <option value="short">Short (100-150 words)</option>
+                            <option value="medium" selected>Medium (200-300 words)</option>
+                            <option value="long">Long (400-500 words)</option>
+                        </select>
+                    </div>
+                    <div class="settings-option">
+                        <label for="post-tone">Writing Tone</label>
+                        <select id="post-tone" onchange="saveSettings()">
+                            <option value="professional">Professional</option>
+                            <option value="conversational" selected>Conversational</option>
+                            <option value="inspirational">Inspirational</option>
+                            <option value="educational">Educational</option>
+                            <option value="storytelling">Storytelling</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <span class="logo-text">HookForge</span>
+                </div>
+                <button class="settings-btn" onclick="openSettings()" title="Settings">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="ai-indicator" id="ai-indicator" style="display: none;">AI</span>
+                </button>
+            </div>
+            <div class="tagline">Generate viral LinkedIn hooks</div>
+            <div class="attribution">Made by <a href="https://hermeias.org" target="_blank">HERMEiAS</a></div>
+        </header>
+
+        <!-- User Statistics Dashboard -->
+        <section class="stats-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-value" id="stat-generated">0</div>
+                    <div class="stat-label">Hooks Generated</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-value" id="stat-copied">0</div>
+                    <div class="stat-label">Hooks Copied</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📤</div>
+                    <div class="stat-value" id="stat-exported">0</div>
+                    <div class="stat-label">Exports</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🤖</div>
+                    <div class="stat-value" id="stat-ai">0</div>
+                    <div class="stat-label">AI Generated</div>
+                </div>
+            </div>
+        </section>
+
+        <main>
+            <section class="input-section">
+                <div class="input-group">
+                    <label for="niche">
+                        <span class="label-icon">🎯</span>
+                        What's your niche?
+                    </label>
+                    <input type="text" id="niche" placeholder="e.g., SaaS, Marketing, AI, Finance, HR..." autocomplete="off">
+                </div>
+
+                <div class="input-group">
+                    <label for="topic">
+                        <span class="label-icon">💡</span>
+                        What's your post topic?
+                    </label>
+                    <textarea id="topic" placeholder="e.g., Why most startups fail in the first year..." rows="3"></textarea>
+                </div>
+
+                <div class="ai-status-bar" id="ai-status-bar" style="display: none;">
+                    <div class="ai-status-icon">🤖</div>
+                    <div class="ai-status-text">
+                        <span class="ai-status-title">AI Mode Active</span>
+                        <span class="ai-status-features" id="ai-features-text">Hooks + Full Posts</span>
+                    </div>
+                    <button class="ai-settings-link" onclick="openSettings()">Configure →</button>
+                </div>
+
+                <button id="generate-btn" class="generate-btn">
+                    <span class="btn-text">Generate Viral Hooks</span>
+                    <span class="btn-icon">→</span>
+                </button>
+            </section>
+
+            <section class="results-section" id="results" style="display: none;">
+                <div class="results-header">
+                    <h2>Your Viral Hooks</h2>
+                    <div class="results-actions">
+                        <div class="viral-badge">
+                            <span class="pulse"></span>
+                            100K+ Potential
+                        </div>
+                        <div class="export-dropdown">
+                            <button class="export-btn" onclick="toggleExportMenu()">
+                                <span>Export</span>
+                                <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div class="export-menu" id="export-menu">
+                                <button onclick="exportAs('txt')">Export as TXT</button>
+                                <button onclick="exportAs('json')">Export as JSON</button>
+                                <button onclick="exportAs('csv')">Export as CSV</button>
+                                <button onclick="exportAs('md')">Export as Markdown</button>
+                                <button onclick="copyAllHooks()">Copy All Hooks</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hooks-grid">
+                    <!-- Professional Hook -->
+                    <div class="hook-card" data-type="professional">
+                        <div class="card-header">
+                            <span class="type-icon">💼</span>
+                            <span class="type-label">Professional</span>
+                            <span class="type-tag">Authority Builder</span>
+                        </div>
+                        <div class="hook-content" id="hook-professional"></div>
+                        <div class="post-content" id="post-professional" style="display: none;"></div>
+                        <div class="card-actions">
+                            <button class="copy-btn" onclick="copyHook('professional')">
+                                <span>Copy Hook</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button class="copy-btn copy-post-btn" id="copy-post-professional" onclick="copyPost('professional')" style="display: none;">
+                                <span>Copy Post</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Creative Hook -->
+                    <div class="hook-card" data-type="creative">
+                        <div class="card-header">
+                            <span class="type-icon">🎨</span>
+                            <span class="type-label">Creative</span>
+                            <span class="type-tag">Pattern Interrupt</span>
+                        </div>
+                        <div class="hook-content" id="hook-creative"></div>
+                        <div class="post-content" id="post-creative" style="display: none;"></div>
+                        <div class="card-actions">
+                            <button class="copy-btn" onclick="copyHook('creative')">
+                                <span>Copy Hook</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button class="copy-btn copy-post-btn" id="copy-post-creative" onclick="copyPost('creative')" style="display: none;">
+                                <span>Copy Post</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Technical Hook -->
+                    <div class="hook-card" data-type="technical">
+                        <div class="card-header">
+                            <span class="type-icon">⚙️</span>
+                            <span class="type-label">Technical</span>
+                            <span class="type-tag">Data-Driven</span>
+                        </div>
+                        <div class="hook-content" id="hook-technical"></div>
+                        <div class="post-content" id="post-technical" style="display: none;"></div>
+                        <div class="card-actions">
+                            <button class="copy-btn" onclick="copyHook('technical')">
+                                <span>Copy Hook</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button class="copy-btn copy-post-btn" id="copy-post-technical" onclick="copyPost('technical')" style="display: none;">
+                                <span>Copy Post</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Leadership Hook -->
+                    <div class="hook-card" data-type="leadership">
+                        <div class="card-header">
+                            <span class="type-icon">👑</span>
+                            <span class="type-label">Leadership</span>
+                            <span class="type-tag">Thought Leader</span>
+                        </div>
+                        <div class="hook-content" id="hook-leadership"></div>
+                        <div class="post-content" id="post-leadership" style="display: none;"></div>
+                        <div class="card-actions">
+                            <button class="copy-btn" onclick="copyHook('leadership')">
+                                <span>Copy Hook</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button class="copy-btn copy-post-btn" id="copy-post-leadership" onclick="copyPost('leadership')" style="display: none;">
+                                <span>Copy Post</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Brain Rot Hook -->
+                    <div class="hook-card" data-type="brainrot">
+                        <div class="card-header">
+                            <span class="type-icon">🧠</span>
+                            <span class="type-label">Brain Rot</span>
+                            <span class="type-tag">Chaos Mode</span>
+                        </div>
+                        <div class="hook-content" id="hook-brainrot"></div>
+                        <div class="post-content" id="post-brainrot" style="display: none;"></div>
+                        <div class="card-actions">
+                            <button class="copy-btn" onclick="copyHook('brainrot')">
+                                <span>Copy Hook</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button class="copy-btn copy-post-btn" id="copy-post-brainrot" onclick="copyPost('brainrot')" style="display: none;">
+                                <span>Copy Post</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="regenerate-btn" class="regenerate-btn" onclick="generateHooks()">
+                    <span>Generate New Hooks</span>
+                </button>
+            </section>
+        </main>
+
+        <footer>
+            <div class="tips">
+                <h3>Pro Tips for 100K+ Impressions</h3>
+                <ul>
+                    <li>Post between 7-9 AM or 5-7 PM (local time of your audience)</li>
+                    <li>Reply to every comment within the first hour</li>
+                    <li>Use line breaks after your hook for better readability</li>
+                    <li>End with a question to drive engagement</li>
+                </ul>
+            </div>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
